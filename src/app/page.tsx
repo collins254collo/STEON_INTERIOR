@@ -276,34 +276,6 @@ export default function EnhancedInteriorEcommerce() {
         </div>
       </section>
 
-      {/* Trust Badges */}
-      <section className="py-8 bg-gray-50 border-b">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
-            <div className="flex flex-col items-center">
-              <Truck className="h-8 w-8 text-amber-600 mb-2" />
-              <span className="font-bold text-gray-900">Free Delivery</span>
-              <span className="text-sm text-gray-600">Orders over $500</span>
-            </div>
-            <div className="flex flex-col items-center">
-              <Shield className="h-8 w-8 text-amber-600 mb-2" />
-              <span className="font-bold text-gray-900">Secure Payment</span>
-              <span className="text-sm text-gray-600">SSL encrypted</span>
-            </div>
-            <div className="flex flex-col items-center">
-              <RotateCcw className="h-8 w-8 text-amber-600 mb-2" />
-              <span className="font-bold text-gray-900">Easy Returns</span>
-              <span className="text-sm text-gray-600">30-day policy</span>
-            </div>
-            <div className="flex flex-col items-center">
-              <Headphones className="h-8 w-8 text-amber-600 mb-2" />
-              <span className="font-bold text-gray-900">Expert Support</span>
-              <span className="text-sm text-gray-600">Design consultation</span>
-            </div>
-          </div>
-        </div>
-      </section>
-
       {/* Products */}
       <section className="py-20 bg-gray-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
