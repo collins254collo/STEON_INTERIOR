@@ -11,7 +11,6 @@ type CartItem = {
   quantity: number;
   category: string; 
   inStock?: boolean;
-  // Optional: Add product variants
   variant?: {
     size?: string;
     color?: string;
@@ -29,22 +28,22 @@ type CartContextType = {
   cartItems: CartItem[];
   wishlist: CartItem[];
   addToCart: (item: CartItem) => void;
-  removeFromCart: (id: string) => void;
+  removeFromCart: (id: string, variant?: CartItem['variant']) => void;
   clearCart: () => void;
-  updateQuantity: (id: string, qty: number) => void;
-  moveToWishlist: (id: string) => void;
-  removeFromWishlist: (id: string) => void; // Added
-  moveToCart: (id: string) => void; // Added
+  updateQuantity: (id: string, qty: number, variant?: CartItem['variant']) => void;
+  moveToWishlist: (id: string, variant?: CartItem['variant']) => void;
+  removeFromWishlist: (id: string, variant?: CartItem['variant']) => void;
+  moveToCart: (id: string, variant?: CartItem['variant']) => void;
   applyPromoCode: (code: string) => boolean;
-  removePromoCode: () => void; // Added
-  currentPromoCode: string | null; // Added
+  removePromoCode: () => void;
+  currentPromoCode: string | null;
   getTotalItems: () => number;
   getSubtotal: () => number;
   getDiscount: () => number;
   getTax: () => number;
   getTotal: () => number;
   getTotalSavings: () => number;
-  isLoading: boolean; // Added loading state
+  isLoading: boolean;
 };
 
 // Configuration
@@ -54,6 +53,14 @@ const PROMO_CODES: PromoCode[] = [
   { code: "SAVE20", discount: 0.2, type: 'percentage' },
   { code: "FLAT5", discount: 5, type: 'fixed' },
 ];
+
+// Utility for deep compare of variants
+const isSameVariant = (a?: CartItem['variant'], b?: CartItem['variant']) => {
+  return JSON.stringify(a || {}) === JSON.stringify(b || {});
+};
+
+const isSameCartItem = (a: CartItem, b: CartItem) =>
+  a.id === b.id && isSameVariant(a.variant, b.variant);
 
 // Helper functions for localStorage
 const getStorageItem = (key: string) => {
@@ -117,15 +124,13 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
 
   const addToCart = (item: CartItem) => {
     setCartItems((prev) => {
-      const existing = prev.find((cartItem) => 
-        cartItem.id === item.id && 
-        JSON.stringify(cartItem.variant) === JSON.stringify(item.variant)
+      const existing = prev.find((cartItem) =>
+        cartItem.id === item.id && isSameVariant(cartItem.variant, item.variant)
       );
       
       if (existing) {
         return prev.map((cartItem) =>
-          cartItem.id === item.id && 
-          JSON.stringify(cartItem.variant) === JSON.stringify(item.variant)
+          cartItem.id === item.id && isSameVariant(cartItem.variant, item.variant)
             ? { ...cartItem, quantity: cartItem.quantity + item.quantity }
             : cartItem
         );
@@ -134,46 +139,52 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
     });
   };
 
-  const removeFromCart = (id: string) => {
-    setCartItems((prev) => prev.filter((item) => item.id !== id));
+  const removeFromCart = (id: string, variant?: CartItem['variant']) => {
+    setCartItems((prev) =>
+      prev.filter((item) => !(item.id === id && isSameVariant(item.variant, variant)))
+    );
   };
 
   const clearCart = () => setCartItems([]);
 
-  const updateQuantity = (id: string, qty: number) => {
+  const updateQuantity = (id: string, qty: number, variant?: CartItem['variant']) => {
     if (qty < 1) {
-      removeFromCart(id);
+      removeFromCart(id, variant);
       return;
     }
     setCartItems((prev) =>
       prev.map((item) =>
-        item.id === id ? { ...item, quantity: qty } : item
+        item.id === id && isSameVariant(item.variant, variant)
+          ? { ...item, quantity: qty }
+          : item
       )
     );
   };
 
-  const moveToWishlist = (id: string) => {
-    const item = cartItems.find((i) => i.id === id);
+  const moveToWishlist = (id: string, variant?: CartItem['variant']) => {
+    const item = cartItems.find((i) => i.id === id && isSameVariant(i.variant, variant));
     if (item) {
       setWishlist((prev) => {
         // Check if item already exists in wishlist
-        const exists = prev.some((wishItem) => wishItem.id === id);
+        const exists = prev.some((wishItem) => wishItem.id === id && isSameVariant(wishItem.variant, variant));
         if (exists) return prev;
         return [...prev, { ...item, quantity: 1 }]; // Reset quantity to 1 for wishlist
       });
-      removeFromCart(id);
+      removeFromCart(id, variant);
     }
   };
 
-  const removeFromWishlist = (id: string) => {
-    setWishlist((prev) => prev.filter((item) => item.id !== id));
+  const removeFromWishlist = (id: string, variant?: CartItem['variant']) => {
+    setWishlist((prev) =>
+      prev.filter((item) => !(item.id === id && isSameVariant(item.variant, variant)))
+    );
   };
 
-  const moveToCart = (id: string) => {
-    const item = wishlist.find((i) => i.id === id);
+  const moveToCart = (id: string, variant?: CartItem['variant']) => {
+    const item = wishlist.find((i) => i.id === id && isSameVariant(i.variant, variant));
     if (item) {
       addToCart({ ...item, quantity: 1 });
-      removeFromWishlist(id);
+      removeFromWishlist(id, variant);
     }
   };
 
@@ -189,9 +200,7 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
     return false;
   };
 
-  const removePromoCode = () => {
-    setPromoCode(null);
-  };
+  const removePromoCode = () => setPromoCode(null);
 
   // Helper functions
   const getTotalItems = () =>
@@ -203,7 +212,7 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
   const getDiscount = () => {
     if (!promoCode) return 0;
     
-    const promo = PROMO_CODES.find((p) => p.code === promoCode);
+    const promo = PROMO_CODES.find((p) => p.code.toUpperCase() === promoCode);
     if (!promo) return 0;
     
     const subtotal = getSubtotal();

@@ -27,6 +27,23 @@ import {
   User
 } from "lucide-react";
 
+import { useCart } from '@/context/cartContext';
+
+interface CartItem {
+  id: string;
+  name: string;
+  price: number;
+  originalPrice?: number;
+  image: string;
+  category: string;
+  quantity: number;
+  inStock: boolean;
+  variant?: {
+    color?: string;
+    size?: string;
+  };
+}
+
 interface Product {
   id: string;
   name: string;
@@ -49,21 +66,6 @@ interface Product {
   features: string[];
 }
 
-interface CartItem {
-  id: string;
-  name: string;
-  price: number;
-  originalPrice?: number;
-  image: string;
-  category: string;
-  quantity: number;
-  inStock: boolean;
-  variant?: {
-    color?: string;
-    size?: string;
-  };
-}
-
 interface CartNotification {
   id: string;
   product: Product;
@@ -71,117 +73,16 @@ interface CartNotification {
   timestamp: number;
 }
 
-// Enhanced API Service for backend communication
-class CartApiService {
-  private static baseUrl = process.env.NEXT_PUBLIC_API_BASE_URL || '/api';
-  
-  // Mock implementation - replace with actual API calls
-  static async addToCart(userId: string, item: CartItem): Promise<{ success: boolean; data?: any; error?: string }> {
-    try {
-      // Simulate API delay
-      await new Promise(resolve => setTimeout(resolve, 800));
-      
-      // Mock success response
-      return { 
-        success: true, 
-        data: { 
-          message: 'Item added to cart',
-          item: item 
-        } 
-      };
-    } catch (error) {
-      return { 
-        success: false, 
-        error: error instanceof Error ? error.message : 'Failed to add item to cart' 
-      };
-    }
-  }
-
-  static async updateCartItem(userId: string, productId: string, quantity: number): Promise<{ success: boolean; data?: any; error?: string }> {
-    try {
-      await new Promise(resolve => setTimeout(resolve, 500));
-      return { 
-        success: true, 
-        data: { 
-          message: 'Item updated',
-          productId,
-          quantity 
-        } 
-      };
-    } catch (error) {
-      return { 
-        success: false, 
-        error: error instanceof Error ? error.message : 'Failed to update cart item' 
-      };
-    }
-  }
-
-  static async removeFromCart(userId: string, productId: string): Promise<{ success: boolean; data?: any; error?: string }> {
-    try {
-      await new Promise(resolve => setTimeout(resolve, 500));
-      return { 
-        success: true, 
-        data: { 
-          message: 'Item removed',
-          productId 
-        } 
-      };
-    } catch (error) {
-      return { 
-        success: false, 
-        error: error instanceof Error ? error.message : 'Failed to remove item from cart' 
-      };
-    }
-  }
-
-  static async getCart(userId: string): Promise<{ success: boolean; data?: CartItem[]; error?: string }> {
-    try {
-      // Check if running in browser
-      if (typeof window === "undefined") {
-        return { success: false, error: "getCart can only be called on the client." };
-      }
-
-      await new Promise(resolve => setTimeout(resolve, 1000));
-      
-      // Try to get cart from localStorage as mock data
-      const localCart = localStorage.getItem(`cart_${userId}`);
-      const cartItems = localCart ? JSON.parse(localCart) : [];
-      
-      return { success: true, data: cartItems };
-    } catch (error) {
-      return {
-        success: false,
-        error: error instanceof Error ? error.message : "Failed to fetch cart",
-      };
-    }
-  }
-
-  static async syncCart(userId: string, localCart: CartItem[]): Promise<{ success: boolean; data?: any; error?: string }> {
-    try {
-      await new Promise(resolve => setTimeout(resolve, 300));
-      return { success: true, data: { synced: true } };
-    } catch (error) {
-      return { success: false, error: 'Sync failed' };
-    }
-  }
-
-  private static getAuthToken(): string {
-    if (typeof window === "undefined") return '';
-    return localStorage.getItem('authToken') || '';
-  }
-}
-
 export default function EnhancedShopPage() {
-  // Core state
-  const [cartItems, setCartItems] = useState<CartItem[]>([]);
-  const [wishlist, setWishlist] = useState<CartItem[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [cartError, setCartError] = useState<string | null>(null);
-  const [cartSyncStatus, setCartSyncStatus] = useState<'idle' | 'syncing' | 'synced' | 'error'>('idle');
-
-  // User state - simplified initialization
-  const [userId, setUserId] = useState<string>('user_123');
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  // Use the cart context instead of local state
+  const { 
+    cartItems, 
+    addToCart, 
+    updateQuantity, 
+    removeFromCart,
+    getTotalItems,
+    getSubtotal 
+  } = useCart();
 
   // Shop functionality state
   const [searchQuery, setSearchQuery] = useState("");
@@ -200,60 +101,9 @@ export default function EnhancedShopPage() {
   
   // Loading states for individual items
   const [loadingItems, setLoadingItems] = useState<Set<string>>(new Set());
-
-  // Initialize user session
-  useEffect(() => {
-    const initializeUser = async () => {
-      setIsLoading(true);
-      
-      // Check for existing auth token
-      const token = localStorage.getItem('authToken');
-      if (token) {
-        setIsAuthenticated(true);
-        setUserId(`user_${Math.random().toString(36).substr(2, 9)}`);
-      } else {
-        // Create guest session
-        const guestId = `guest_${Math.random().toString(36).substr(2, 9)}`;
-        setUserId(guestId);
-        localStorage.setItem('guestId', guestId);
-      }
-      
-      setIsLoading(false);
-    };
-
-    initializeUser();
-  }, []);
-
-  // Load cart when user is initialized
-  useEffect(() => {
-    if (userId) {
-      loadCartFromBackend();
-    }
-  }, [userId]);
-
-  const loadCartFromBackend = async () => {
-    if (!userId) return;
-    
-    setCartError(null);
-    setCartSyncStatus('syncing');
-    
-    const result = await CartApiService.getCart(userId);
-    
-    if (result.success && result.data) {
-      setCartItems(result.data);
-      setCartSyncStatus('synced');
-    } else {
-      setCartError(result.error || 'Failed to load cart');
-      setCartSyncStatus('error');
-    }
-  };
-
-  // Save cart to localStorage as backup
-  useEffect(() => {
-    if (userId && cartItems.length >= 0) {
-      localStorage.setItem(`cart_${userId}`, JSON.stringify(cartItems));
-    }
-  }, [cartItems, userId]);
+  
+  // Wishlist (local for now - you can add to context if needed)
+  const [wishlist, setWishlist] = useState<any[]>([]);
 
   // Auto-dismiss notifications after 4 seconds
   useEffect(() => {
@@ -277,7 +127,7 @@ export default function EnhancedShopPage() {
       name: "Scandinavian Modern Sofa",
       price: 1299,
       originalPrice: 1599,
-      image: "/kitchen.jpg",
+      image: "https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=800",
       category: "Furniture",
       brand: "Nordic Design",
       rating: 4.8,
@@ -297,7 +147,7 @@ export default function EnhancedShopPage() {
       id: "2",
       name: "Executive Leather Chair",
       price: 899,
-      image: "/home.webp",
+      image: "https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=800",
       category: "Furniture",
       brand: "Office Elite",
       rating: 4.6,
@@ -318,7 +168,7 @@ export default function EnhancedShopPage() {
       name: "Crystal Chandelier Deluxe",
       price: 1899,
       originalPrice: 2299,
-      image: "/kitchen.jpg",
+      image: "https://images.unsplash.com/photo-1513506003901-1e6a229e2d15?w=800",
       category: "Lighting",
       brand: "Illumina",
       rating: 4.9,
@@ -338,7 +188,7 @@ export default function EnhancedShopPage() {
       id: "4",
       name: "Minimalist Coffee Table",
       price: 399,
-      image: "/home.webp",
+      image: "https://images.unsplash.com/photo-1611269154421-4e27233ac5c7?w=800",
       category: "Furniture",
       brand: "Zen Living",
       rating: 4.5,
@@ -359,7 +209,7 @@ export default function EnhancedShopPage() {
       name: "Industrial Floor Lamp",
       price: 249,
       originalPrice: 299,
-      image: "/kitchen.jpg",
+      image: "https://images.unsplash.com/photo-1507473885765-e6ed057f782c?w=800",
       category: "Lighting",
       brand: "Urban Light Co.",
       rating: 4.3,
@@ -379,7 +229,7 @@ export default function EnhancedShopPage() {
       id: "6",
       name: "Luxury Velvet Armchair",
       price: 799,
-      image: "/home.webp",
+      image: "https://images.unsplash.com/photo-1567538096630-e0c55bd6374c?w=800",
       category: "Furniture",
       brand: "Royal Comfort",
       rating: 4.7,
@@ -435,17 +285,8 @@ export default function EnhancedShopPage() {
     }
   }, [filteredProducts, sortBy]);
 
-  // Helper functions
-  const getTotalItems = () => {
-    return cartItems.reduce((total, item) => total + item.quantity, 0);
-  };
-
-  const getSubtotal = () => {
-    return cartItems.reduce((total, item) => total + (item.price * item.quantity), 0);
-  };
-
   // Convert Product to CartItem format
-  const productToCartItem = (product: Product, quantity: number = 1): CartItem => {
+  const productToCartItem = (product: Product, quantity: number = 1) => {
     const variants = selectedVariants[product.id];
     return {
       id: product.id,
@@ -460,150 +301,60 @@ export default function EnhancedShopPage() {
     };
   };
 
-  // Enhanced cart functions
-  const handleAddToCart = async (product: Product, quantity: number = 1) => {
+  // Simplified cart functions using context
+  const handleAddToCart = (product: Product, quantity: number = 1) => {
     const cartItem = productToCartItem(product, quantity);
     
     setLoadingItems(prev => new Set(prev).add(product.id));
-    setCartError(null);
     
-    // Optimistically update UI
-    const existingItem = cartItems.find(item => item.id === product.id);
-    if (existingItem) {
-      setCartItems(prev => prev.map(item => 
-        item.id === product.id 
-          ? { ...item, quantity: item.quantity + quantity }
-          : item
-      ));
-    } else {
-      setCartItems(prev => [...prev, cartItem]);
-    }
-
-    try {
-      const result = await CartApiService.addToCart(userId, cartItem);
+    // Simulate async operation
+    setTimeout(() => {
+      addToCart(cartItem);
       
-      if (!result.success) {
-        // Revert optimistic update on failure
-        if (existingItem) {
-          setCartItems(prev => prev.map(item => 
-            item.id === product.id 
-              ? { ...item, quantity: existingItem.quantity }
-              : item
-          ));
-        } else {
-          setCartItems(prev => prev.filter(item => item.id !== product.id));
-        }
-        
-        setCartError(result.error || 'Failed to add item to cart');
-        setCartSyncStatus('error');
-      } else {
-        setCartSyncStatus('synced');
-        
-        // Create notification
-        const notification: CartNotification = {
-          id: `${product.id}-${Date.now()}`,
-          product,
-          quantity,
-          timestamp: Date.now()
-        };
-        
-        setCartNotifications(prev => [...prev, notification]);
-      }
-    } catch (error) {
-      console.error('Error adding to cart:', error);
-      setCartError('Network error. Please try again.');
-      setCartSyncStatus('error');
-    } finally {
+      // Create notification
+      const notification: CartNotification = {
+        id: `${product.id}-${Date.now()}`,
+        product,
+        quantity,
+        timestamp: Date.now()
+      };
+      
+      setCartNotifications(prev => [...prev, notification]);
+      
       setLoadingItems(prev => {
         const newSet = new Set(prev);
         newSet.delete(product.id);
         return newSet;
       });
-    }
+    }, 300);
   };
 
-  const handleUpdateQuantity = async (productId: string, newQuantity: number) => {
-    const currentItem = cartItems.find(item => item.id === productId);
-    if (!currentItem) return;
-
+  const handleUpdateQuantity = (productId: string, newQuantity: number) => {
     setLoadingItems(prev => new Set(prev).add(productId));
-    setCartError(null);
     
-    // Optimistically update UI
-    if (newQuantity <= 0) {
-      setCartItems(prev => prev.filter(item => item.id !== productId));
-    } else {
-      setCartItems(prev => prev.map(item => 
-        item.id === productId 
-          ? { ...item, quantity: newQuantity }
-          : item
-      ));
-    }
-
-    try {
-      let result;
-      if (newQuantity <= 0) {
-        result = await CartApiService.removeFromCart(userId, productId);
-      } else {
-        result = await CartApiService.updateCartItem(userId, productId, newQuantity);
-      }
+    setTimeout(() => {
+      updateQuantity(productId, newQuantity);
       
-      if (!result.success) {
-        // Revert optimistic update on failure
-        setCartItems(prev => prev.map(item => 
-          item.id === productId 
-            ? { ...item, quantity: currentItem.quantity }
-            : item
-        ));
-        
-        setCartError(result.error || 'Failed to update cart item');
-        setCartSyncStatus('error');
-      } else {
-        setCartSyncStatus('synced');
-      }
-    } catch (error) {
-      console.error('Error updating cart item:', error);
-      setCartError('Network error. Please try again.');
-      setCartSyncStatus('error');
-    } finally {
       setLoadingItems(prev => {
         const newSet = new Set(prev);
         newSet.delete(productId);
         return newSet;
       });
-    }
+    }, 200);
   };
 
-  const handleRemoveFromCart = async (productId: string) => {
-    const currentItem = cartItems.find(item => item.id === productId);
-    if (!currentItem) return;
-
+  const handleRemoveFromCart = (productId: string) => {
     setLoadingItems(prev => new Set(prev).add(productId));
-    setCartError(null);
     
-    setCartItems(prev => prev.filter(item => item.id !== productId));
-
-    try {
-      const result = await CartApiService.removeFromCart(userId, productId);
+    setTimeout(() => {
+      removeFromCart(productId);
       
-      if (!result.success) {
-        setCartItems(prev => [...prev, currentItem]);
-        setCartError(result.error || 'Failed to remove item from cart');
-        setCartSyncStatus('error');
-      } else {
-        setCartSyncStatus('synced');
-      }
-    } catch (error) {
-      console.error('Error removing from cart:', error);
-      setCartError('Network error. Please try again.');
-      setCartSyncStatus('error');
-    } finally {
       setLoadingItems(prev => {
         const newSet = new Set(prev);
         newSet.delete(productId);
         return newSet;
       });
-    }
+    }, 200);
   };
 
   // Wishlist functions
@@ -631,10 +382,6 @@ export default function EnhancedShopPage() {
 
   const dismissNotification = (notificationId: string) => {
     setCartNotifications(prev => prev.filter(n => n.id !== notificationId));
-  };
-
-  const retryCartSync = async () => {
-    await loadCartFromBackend();
   };
 
   // Component definitions
@@ -701,92 +448,22 @@ export default function EnhancedShopPage() {
         >
           Continue Shopping
         </button>
-        <a href="/cart " >
         <button 
           onClick={() => {
             onDismiss();
-            console.log("Navigate to cart");
+            // Navigate to cart - adjust based on your routing
+            window.location.href = '/cart';
           }}
           className="flex-1 py-2 px-3 bg-indigo-600 text-white text-sm rounded-lg hover:bg-indigo-700 transition-colors"
         >
           View Cart
         </button>
-        </a>
       </div>
     </div>
   );
 
-  const ErrorBanner = () => {
-    if (!cartError) return null;
-    
-    return (
-      <div className="bg-red-50 border-l-4 border-red-400 p-4 mb-4">
-        <div className="flex">
-          <div className="flex-shrink-0">
-            <AlertCircle className="h-5 w-5 text-red-400" />
-          </div>
-          <div className="ml-3 flex-1">
-            <p className="text-sm text-red-700">{cartError}</p>
-          </div>
-          <div className="pl-3">
-            <div className="flex space-x-2">
-              <button
-                onClick={retryCartSync}
-                className="text-sm text-red-600 hover:text-red-500 font-medium"
-              >
-                Retry
-              </button>
-              <button
-                onClick={() => setCartError(null)}
-                className="text-sm text-red-600 hover:text-red-500"
-              >
-                Dismiss
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
-    );
-  };
-
-  const SyncStatusIndicator = () => {
-    if (cartSyncStatus === 'synced' || cartSyncStatus === 'idle') return null;
-    
-    return (
-      <div className={`fixed top-16 right-4 z-40 px-3 py-2 rounded-lg shadow-md text-sm ${
-        cartSyncStatus === 'syncing' 
-          ? 'bg-yellow-100 text-yellow-800' 
-          : 'bg-red-100 text-red-800'
-      }`}>
-        <div className="flex items-center gap-2">
-          {cartSyncStatus === 'syncing' ? (
-            <Loader2 className="h-4 w-4 animate-spin" />
-          ) : (
-            <AlertCircle className="h-4 w-4" />
-          )}
-          <span>
-            {cartSyncStatus === 'syncing' ? 'Syncing cart...' : 'Cart sync failed'}
-          </span>
-        </div>
-      </div>
-    );
-  };
-
-  if (isLoading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-indigo-600 mx-auto mb-4"></div>
-          <p className="text-gray-600">Loading shop...</p>
-        </div>
-      </div>
-    );
-  }
-
   return (
     <div className="min-h-screen bg-gray-50">
-      <SyncStatusIndicator />
-
       {/* Cart Notifications */}
       <div className="fixed top-4 right-4 z-50 space-y-3 pointer-events-none">
         {cartNotifications.map((notification) => (
@@ -797,11 +474,6 @@ export default function EnhancedShopPage() {
             />
           </div>
         ))}
-      </div>
-
-      {/* Error Banner */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4">
-        <ErrorBanner />
       </div>
 
       {/* Header */}
@@ -827,14 +499,6 @@ export default function EnhancedShopPage() {
                   onChange={(e) => setSearchQuery(e.target.value)}
                   className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
                 />
-              </div>
-
-              {/* User Info */}
-              <div className="flex items-center gap-2 px-4 py-2 bg-gray-100 rounded-lg">
-                <User className="h-4 w-4 text-gray-600" />
-                <span className="text-sm text-gray-700">
-                  {isAuthenticated ? 'Welcome back!' : 'Guest User'}
-                </span>
               </div>
             </div>
           </div>
@@ -1181,7 +845,7 @@ export default function EnhancedShopPage() {
                           <button
                             onClick={() => handleUpdateQuantity(product.id, quantityInCart - 1)}
                             disabled={isItemLoading}
-                            className="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center hover:bg-gray-200 transition disabled:opacity-50"
+                            className="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center hover:bg-gray-200 transition disabled:opacity-50 cursor-pointer"
                           >
                             <Minus className="h-4 w-4" />
                           </button>
@@ -1189,14 +853,14 @@ export default function EnhancedShopPage() {
                           <button
                             onClick={() => handleUpdateQuantity(product.id, quantityInCart + 1)}
                             disabled={isItemLoading}
-                            className="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center hover:bg-gray-200 transition disabled:opacity-50"
+                            className="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center hover:bg-gray-200 transition disabled:opacity-50 cursor-pointer"
                           >
                             <Plus className="h-4 w-4" />
                           </button>
                           <button
                             onClick={() => handleRemoveFromCart(product.id)}
                             disabled={isItemLoading}
-                            className="ml-2 px-3 py-1 text-sm text-red-600 hover:text-red-700 disabled:opacity-50"
+                            className="ml-2 px-3 py-1 text-sm text-red-600 hover:text-red-700 disabled:opacity-50 cursor-pointer transition"
                           >
                             Remove
                           </button>
@@ -1205,11 +869,11 @@ export default function EnhancedShopPage() {
                         <button
                           onClick={() => handleAddToCart(product)}
                           disabled={!product.inStock || isItemLoading}
-                          className={`w-full py-3 rounded-lg font-semibold transition flex items-center justify-center gap-2 ${
+                          className={`w-full py-3 rounded-lg font-semibold transition flex items-center justify-center gap-2  ${
                             product.inStock && !isItemLoading
                               ? "bg-indigo-600 text-white hover:bg-indigo-700"
                               : "bg-gray-200 text-gray-500 cursor-not-allowed"
-                          }`}
+                          } cursor-pointer`}
                         >
                           {isItemLoading ? (
                             <Loader2 className="h-4 w-4 animate-spin" />
@@ -1258,12 +922,12 @@ export default function EnhancedShopPage() {
             <div className="text-lg font-bold">
               ${getSubtotal().toFixed(2)}
             </div>
-            
-            <a href="/cart">
-            <button className="bg-white text-indigo-600 px-4 py-2 rounded-lg font-semibold hover:bg-gray-100 transition">
+            <button 
+              onClick={() => window.location.href = '/cart'}
+              className="bg-white text-indigo-600 px-4 py-2 rounded-lg font-semibold hover:bg-gray-100 transition"
+            >
               View Cart
             </button>
-            </a>
           </div>
         </div>
       )}

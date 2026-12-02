@@ -159,7 +159,7 @@ export default function CartPage() {
                       {item.originalPrice && item.originalPrice > item.price && (
                         <div className="absolute -top-2 -right-2 bg-red-500 text-white text-xs px-2 py-1 rounded-full font-semibold">
                           -{Math.round(
-                            ((item.originalPrice - item.price) / item.originalPrice) * 100
+                            ((item.originalPrice - item.price) / item.originalPrice) * 500
                           )}
                           %
                         </div>
@@ -177,12 +177,12 @@ export default function CartPage() {
                           {item.variant && (
                             <div className="flex gap-2 mt-1">
                               {item.variant.size && (
-                                <span className="text-xs bg-gray-100 px-2 py-1 rounded">
+                                <span className="text-xs bg-gray-500 px-2 py-1 rounded">
                                   Size: {item.variant.size}
                                 </span>
                               )}
                               {item.variant.color && (
-                                <span className="text-xs bg-gray-100 px-2 py-1 rounded">
+                                <span className="text-xs bg-gray-500 px-2 py-1 rounded">
                                   Color: {item.variant.color}
                                 </span>
                               )}
@@ -228,17 +228,17 @@ export default function CartPage() {
                         <div className="flex items-center border rounded-lg">
                           <button
                             onClick={() => updateQuantity(item.id, item.quantity - 1)}
-                            className="p-2 hover:bg-gray-100 transition-colors disabled:opacity-50"
+                            className="p-2 hover:bg-gray-500 transition-colors disabled:opacity-50 cursor-pointer"
                             disabled={item.quantity <= 1 || !item.inStock}
                           >
                             <Minus className="h-4 w-4" />
                           </button>
-                          <span className="px-4 py-2 font-medium min-w-[3rem] text-center">
+                          <span className="px-4 py-2 font-bold min-w-[3rem] text-center">
                             {item.quantity}
                           </span>
                           <button
                             onClick={() => updateQuantity(item.id, item.quantity + 1)}
-                            className="p-2 hover:bg-gray-100 transition-colors disabled:opacity-50"
+                            className="p-2 hover:bg-gray-500 transition-colors disabled:opacity-50 cursor-pointer"
                             disabled={!item.inStock}
                           >
                             <Plus className="h-4 w-4" />
@@ -265,40 +265,12 @@ export default function CartPage() {
                 </div>
               ))}
 
-              {/* Promo Code Section */}
-              {!currentPromoCode && (
-                <div className="bg-white border rounded-xl p-6 shadow-sm">
-                  <h3 className="font-semibold mb-4">Promo Code</h3>
-                  <div className="flex gap-3">
-                    <input
-                      type="text"
-                      value={promoCodeInput}
-                      onChange={(e) => {
-                        setPromoCodeInput(e.target.value);
-                        setPromoError(""); // Clear error when typing
-                      }}
-                      placeholder="Enter promo code (try SAVE10, SAVE20, or FLAT5)"
-                      className="flex-grow px-4 py-2 border rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-transparent"
-                      onKeyPress={(e) => e.key === 'Enter' && handleApplyPromoCode()}
-                    />
-                    <button
-                      onClick={handleApplyPromoCode}
-                      disabled={!promoCodeInput.trim()}
-                      className="px-6 py-2 bg-amber-600 text-white rounded-lg font-medium hover:bg-amber-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-                    >
-                      Apply
-                    </button>
-                  </div>
-                  {promoError && (
-                    <p className="text-red-600 text-sm mt-2">⚠️ {promoError}</p>
-                  )}
-                </div>
-              )}
+             
             </div>
 
             {/* Order Summary */}
             <div className="bg-white border rounded-xl p-6 shadow-sm h-fit sticky top-8">
-              <h2 className="text-xl font-semibold mb-6">Order Summary</h2>
+              <h2 className="text-xl font-bold mb-6">Order Summary</h2>
 
               <div className="space-y-3 mb-6">
                 <div className="flex justify-between">
@@ -324,7 +296,7 @@ export default function CartPage() {
                     Shipping
                   </span>
                   <span className="text-green-600 font-medium">
-                    {getSubtotal() >= 100 ? 'Free' : '$9.99'}
+                    {getSubtotal() >= 500 ? 'Free' : '$9.99'}
                   </span>
                 </div>
               </div>
@@ -332,7 +304,7 @@ export default function CartPage() {
               <div className="border-t pt-4 mb-6">
                 <div className="flex justify-between font-bold text-xl">
                   <span>Total</span>
-                  <span>${(getTotal() + (getSubtotal() < 100 ? 9.99 : 0)).toFixed(2)}</span>
+                  <span>${(getTotal() + (getSubtotal() < 500 ? 9.99 : 0)).toFixed(2)}</span>
                 </div>
                 {getTotalSavings() > 0 && (
                   <p className="text-sm text-green-600 mt-1">
@@ -353,9 +325,9 @@ export default function CartPage() {
               <div className="text-center space-y-2">
                 <p className="text-sm text-gray-600 flex items-center justify-center gap-1">
                   <Truck className="h-4 w-4" />
-                  {getSubtotal() >= 100 
+                  {getSubtotal() >= 500 
                     ? 'Free shipping included!' 
-                    : `Add $${(100 - getSubtotal()).toFixed(2)} for free shipping`
+                    : `Add $${(500 - getSubtotal()).toFixed(2)} for free shipping`
                   }
                 </p>
                 <p className="text-xs text-gray-500">

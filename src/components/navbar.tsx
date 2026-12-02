@@ -5,23 +5,23 @@ import React, { useState, useRef, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCart } from "@/context/cartContext";
+import { useAuth } from '@/context/authContext';
 
 const Navbar = () => {
   const [searchQuery, setSearchQuery] = useState("");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const router = useRouter();
+  const dropdownRef = useRef<HTMLDivElement | null>(null);
   
 // Authentication state
-const [isAuthenticated, setIsAuthenticated] = useState(false);
-const [currentUser, setCurrentUser] = useState<{ name: string; email: string; phone: string } | null>(null);
 const [showAuthDropdown, setShowAuthDropdown] = useState(false);
 const [showAuthModal, setShowAuthModal] = useState(false);
 const [authMode, setAuthMode] = useState<'signin' | 'signup'>('signin');
 const [authLoading, setAuthLoading] = useState(false);
 const [authError, setAuthError] = useState<string | null>(null);
 const [showSuccessMessage, setShowSuccessMessage] = useState(false);
-
-const dropdownRef = useRef<HTMLDivElement>(null);
+const [currentUser, setCurrentUser] = useState<{ name?: string; email?: string; phone?: string } | null>(null);
+const [isAuthenticated, setIsAuthenticated] = useState(false);
 
 // Use cart context - get all cart-related data and functions
 const {
@@ -606,10 +606,10 @@ const AuthModal = () => {
                   Shop All
                 </Link>
                 <Link
-                  href="/furniture"
+                  href="/gallery"
                   className="text-gray-500 hover:text-amber-600 transition"
                 >
-                  Furniture
+                  Gallery
                 </Link>
                 <Link
                   href="/lighting"
