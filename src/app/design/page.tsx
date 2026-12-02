@@ -12,7 +12,6 @@ if (!whatsappValid) {
   );
 }
 
-// If the number is bad, send people to the contact page instead of a broken link.
 const whatsappHref = whatsappValid
   ? `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
       "Hello! I'd like help choosing the right design service."

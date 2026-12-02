@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Sofa, Menu, X } from "lucide-react";
+import { Menu, X } from "lucide-react";
 
 const NAV_LINKS = [
   { href: "/design", label: "Design Services" },
@@ -15,31 +15,34 @@ const Navbar = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const pathname = usePathname();
 
-  const isActive = (href: string) => pathname === href;
+  const isActive = (href: string) =>
+    pathname === href || pathname.startsWith(`${href}/`);
+
+  const closeMenu = () => setMobileMenuOpen(false);
 
   return (
     <header className="sticky top-0 z-30 bg-white border-b border-gray-200">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-14 sm:h-16">
+        <div className="flex items-center justify-between h-[76px] gap-4">
           {/* Logo */}
-          <Link href="/" className="flex items-center hover:opacity-80 transition">
-            <Sofa className="h-6 w-6 sm:h-8 sm:w-8 text-amber-600" />
-            <span className="ml-2 text-lg sm:text-2xl font-bold text-gray-900">
-              <span className="hidden sm:inline">SteonInterior</span>
-              <span className="sm:hidden">Steon</span>
-            </span>
+          <Link
+            href="/"
+            className="font-serif text-2xl font-semibold text-gray-900 hover:opacity-80 transition"
+          >
+            Steon<span className="text-amber-700">Interior</span>
           </Link>
 
-          {/* Desktop Navigation */}
-          <nav className="hidden md:flex md:items-center md:space-x-8">
+          {/* Desktop navigation */}
+          <nav className="hidden md:flex items-center gap-8 text-[15px] font-medium" aria-label="Main">
             {NAV_LINKS.map((link) => (
               <Link
                 key={link.href}
                 href={link.href}
+                aria-current={isActive(link.href) ? "page" : undefined}
                 className={`transition ${
                   isActive(link.href)
-                    ? "text-amber-600 font-medium"
-                    : "text-gray-500 hover:text-amber-600"
+                    ? "text-amber-700"
+                    : "text-gray-900 hover:text-amber-700"
                 }`}
               >
                 {link.label}
@@ -47,55 +50,71 @@ const Navbar = () => {
             ))}
           </nav>
 
-          {/* Mobile Menu Button */}
+          {/* Desktop CTA */}
+          <Link
+            href="/contact"
+            className="hidden md:inline-flex items-center justify-center min-h-12 px-7 rounded-full bg-gray-900 text-white text-[15px] font-semibold hover:bg-gray-700 transition"
+          >
+            Book a consultation
+          </Link>
+
+          {/* Mobile menu button */}
           <button
-            className="md:hidden text-gray-700 hover:text-amber-600 transition p-1"
+            className="md:hidden p-2 text-gray-900 hover:text-amber-700 transition"
             onClick={() => setMobileMenuOpen(true)}
             aria-label="Open menu"
+            aria-expanded={mobileMenuOpen}
           >
             <Menu className="h-6 w-6" />
           </button>
         </div>
       </div>
 
-      {/* Mobile Menu Overlay */}
+      {/* Mobile menu */}
       {mobileMenuOpen && (
         <div className="fixed inset-0 z-50 md:hidden">
-          <div
-            className="fixed inset-0 bg-black bg-opacity-25"
-            onClick={() => setMobileMenuOpen(false)}
-          />
+          <div className="fixed inset-0 bg-black/30" onClick={closeMenu} aria-hidden="true" />
           <div className="relative flex flex-col w-full max-w-xs ml-auto h-full bg-white shadow-xl">
-            <div className="flex items-center justify-between px-4 py-6 bg-amber-600">
-              <div className="flex items-center">
-                <Sofa className="h-8 w-8 text-white" />
-                <span className="ml-2 text-xl font-bold text-white">SteonInterior</span>
-              </div>
+            <div className="flex items-center justify-between px-4 h-[76px] border-b border-gray-200">
+              <span className="font-serif text-2xl font-semibold text-gray-900">
+                Steon<span className="text-amber-700">Interior</span>
+              </span>
               <button
-                onClick={() => setMobileMenuOpen(false)}
-                className="text-white hover:text-gray-200"
+                onClick={closeMenu}
+                className="p-2 text-gray-900 hover:text-amber-700 transition"
                 aria-label="Close menu"
               >
                 <X className="h-6 w-6" />
               </button>
             </div>
 
-            <nav className="flex-1 px-4 py-6 space-y-4">
+            <nav className="flex-1 px-4 py-6 space-y-2" aria-label="Mobile">
               {NAV_LINKS.map((link) => (
                 <Link
                   key={link.href}
                   href={link.href}
-                  onClick={() => setMobileMenuOpen(false)}
-                  className={`block py-2 ${
+                  onClick={closeMenu}
+                  aria-current={isActive(link.href) ? "page" : undefined}
+                  className={`block py-3 text-lg font-medium ${
                     isActive(link.href)
-                      ? "text-amber-600 font-medium"
-                      : "text-gray-700 hover:text-amber-600"
+                      ? "text-amber-700"
+                      : "text-gray-900 hover:text-amber-700"
                   }`}
                 >
                   {link.label}
                 </Link>
               ))}
             </nav>
+
+            <div className="p-4 border-t border-gray-200">
+              <Link
+                href="/contact"
+                onClick={closeMenu}
+                className="flex items-center justify-center min-h-12 rounded-full bg-gray-900 text-white font-semibold hover:bg-gray-700 transition"
+              >
+                Book a consultation
+              </Link>
+            </div>
           </div>
         </div>
       )}

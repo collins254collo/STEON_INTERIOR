@@ -20,7 +20,6 @@ const principles = [
   },
 ];
 
-// Add `image: "/team/name.jpg"` per member later and swap the initial block for <Image />.
 const team = [
   { name: "Collin Njogu", role: "Founder & Lead Designer", bg: "bg-gray-800" },
   { name: "Emmanuel Ambundo", role: "Senior Interior Architect", bg: "bg-amber-600" },

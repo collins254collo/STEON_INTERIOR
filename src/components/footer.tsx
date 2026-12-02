@@ -1,192 +1,104 @@
-"use client";
-import { JSX } from "react";
-import {
-  Phone,
-  Mail,
-  MapPin,
-  Clock,
-  Facebook,
-  Instagram,
-  Linkedin,
-  Twitter,
-  ArrowUp,
-  CreditCard,
-  ShoppingBag,
-  Package,
-  Truck,
-  HelpCircle,
-} from "lucide-react";
+import Link from "next/link";
+import { Phone, Mail, MapPin, Clock } from "lucide-react";
 
-export default function Footer(): JSX.Element {
-  const scrollToTop = () => {
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  };
+const NAV_LINKS = [
+  { href: "/design", label: "Design Services" },
+  { href: "/about", label: "About Us" },
+  { href: "/contact", label: "Contact" },
+];
 
+const HOURS = [
+  { day: "Mon - Fri", time: "9:00 AM - 6:00 PM" },
+  { day: "Sat", time: "10:00 AM - 4:00 PM" },
+  { day: "Sun", time: "Closed" },
+];
+
+export default function Footer() {
   return (
-    <footer className="bg-gray-900 text-gray-300 relative">
-      {/* Main Footer Content */}
-      <div className="max-w-7xl mx-auto px-6 py-16">
-        <div className="grid lg:grid-cols-4 md:grid-cols-2 gap-8">
-          {/* Brand / About */}
+    <footer className="bg-gray-900 text-gray-300">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+        <div className="grid gap-12 md:grid-cols-2 lg:grid-cols-3">
+          {/* Brand */}
           <div>
-            <h2 className="text-3xl font-bold text-white mb-4">
-              Steon<span className="text-amber-500">Interior</span>
-            </h2>
-            <p className="text-gray-400 leading-relaxed mb-6">
-              Bringing modern interior design and stylish products into every
-              home. Shop our curated furniture, décor, and design solutions
-              today.
+            <Link href="/" className="font-serif text-3xl font-semibold text-white">
+              Steon<span className="text-amber-400">Interior</span>
+            </Link>
+            <p className="mt-4 max-w-sm leading-relaxed text-gray-300">
+              We design homes and workplaces in Kenya, and choose, source and install every
+              piece ourselves.
             </p>
-            <div className="space-y-2 text-sm">
-              <div className="flex items-center text-amber-500">
-                <span className="w-2 h-2 bg-amber-500 rounded-full mr-2"></span>
-                Trusted by 500+ Homes
-              </div>
-              <div className="flex items-center text-amber-500">
-                <span className="w-2 h-2 bg-amber-500 rounded-full mr-2"></span>
-                Award-winning Designs
-              </div>
-              <div className="flex items-center text-amber-500">
-                <span className="w-2 h-2 bg-amber-500 rounded-full mr-2"></span>
-                Secure Online Shopping
-              </div>
-            </div>
+            <Link
+              href="/contact"
+              className="mt-6 inline-flex items-center justify-center min-h-12 px-7 rounded-full bg-amber-600 text-white font-semibold hover:bg-amber-700 transition"
+            >
+              Book a consultation
+            </Link>
           </div>
 
-          {/* Shop by Category */}
-          <div>
-            <h3 className="text-lg font-semibold text-white mb-6">
-              Shop by Category
-            </h3>
-            <ul className="space-y-3 text-sm">
-              <li className="hover:text-amber-500 transition cursor-pointer">
-                Furniture
-              </li>
-              <li className="hover:text-amber-500 transition cursor-pointer">
-                Lighting
-              </li>
-              <li className="hover:text-amber-500 transition cursor-pointer">
-                Wall Art & Décor
-              </li>
-              <li className="hover:text-amber-500 transition cursor-pointer">
-                Rugs & Carpets
-              </li>
-              <li className="hover:text-amber-500 transition cursor-pointer">
-                Accessories
-              </li>
-              <li className="hover:text-amber-500 transition cursor-pointer">
-                Sale
-              </li>
+          {/* Explore */}
+          <nav aria-label="Footer">
+            <h3 className="text-lg font-semibold text-white mb-6">Explore</h3>
+            <ul className="space-y-3">
+              {NAV_LINKS.map((link) => (
+                <li key={link.href}>
+                  <Link href={link.href} className="hover:text-amber-400 transition">
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
             </ul>
-          </div>
+          </nav>
 
-          {/* Customer Support */}
+          {/* Contact */}
           <div>
-            <h3 className="text-lg font-semibold text-white mb-6">
-              Customer Support
-            </h3>
-            <ul className="space-y-3 text-sm">
-              <li className="flex items-center gap-2 hover:text-amber-500 cursor-pointer">
-                <HelpCircle className="h-4 w-4 text-amber-500" /> FAQ
+            <h3 className="text-lg font-semibold text-white mb-6">Get in touch</h3>
+            <ul className="space-y-4 text-sm">
+              <li className="flex items-start gap-3">
+                <MapPin className="h-5 w-5 text-amber-400 mt-0.5 shrink-0" aria-hidden="true" />
+                <span>Nairobi, Kenya</span>
               </li>
-             
-            </ul>
-          </div>
-
-          {/* Contact Info */}
-          <div>
-            <h3 className="text-lg font-semibold text-white mb-6">
-              Get In Touch
-            </h3>
-            <div className="space-y-4 mb-6 text-sm">
-              <div className="flex items-start space-x-3">
-                <MapPin className="h-5 w-5 text-amber-500 mt-0.5" />
-                <p>Nairobi, Kenya</p>
-              </div>
-              <div className="flex items-center space-x-3">
-                <Phone className="h-5 w-5 text-amber-500" />
-                <a
-                  href="tel:+254 725 887343"
-                  className="hover:text-amber-500 transition"
-                >
+              <li className="flex items-center gap-3">
+                <Phone className="h-5 w-5 text-amber-400 shrink-0" aria-hidden="true" />
+                <a href="tel:+254725887343" className="hover:text-amber-400 transition">
                   +254 725 887343
                 </a>
-              </div>
-              <div className="flex items-center space-x-3">
-                <Mail className="h-5 w-5 text-amber-500" />
+              </li>
+              <li className="flex items-center gap-3">
+                <Mail className="h-5 w-5 text-amber-400 shrink-0" aria-hidden="true" />
                 <a
                   href="mailto:hello@steoninterior.com"
-                  className="hover:text-amber-500 transition"
+                  className="hover:text-amber-400 transition break-all"
                 >
                   hello@steoninterior.com
                 </a>
-              </div>
-              <div className="flex items-start space-x-3">
-                <Clock className="h-5 w-5 text-amber-500 mt-0.5" />
-                <div>
-                  <p>Mon - Fri: 9:00 AM - 6:00 PM</p>
-                  <p>Sat: 10:00 AM - 4:00 PM</p>
-                  <p className="text-gray-500">Sun: Closed</p>
-                </div>
-              </div>
-            </div>
-
+              </li>
+              <li className="flex items-start gap-3">
+                <Clock className="h-5 w-5 text-amber-400 mt-0.5 shrink-0" aria-hidden="true" />
+                <dl className="space-y-1">
+                  {HOURS.map(({ day, time }) => (
+                    <div key={day} className="flex gap-2">
+                      <dt className="w-20 shrink-0">{day}:</dt>
+                      <dd className={time === "Closed" ? "text-gray-400" : undefined}>{time}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </li>
+            </ul>
           </div>
         </div>
       </div>
 
-      {/* Newsletter Signup */}
-      {/* <div className="border-t border-gray-800">
-        <div className="max-w-7xl mx-auto px-6 py-8">
-          <div className="md:flex md:items-center md:justify-between">
-            <div className="md:w-1/2 mb-4 md:mb-0">
-              <h4 className="text-white font-semibold mb-2">
-                Join Our Design Club
-              </h4>
-              <p className="text-sm text-gray-400">
-                Get exclusive discounts, design inspiration & early access to
-                sales.
-              </p>
-            </div>
-            <div className="md:w-1/2 md:pl-8">
-              <div className="flex max-w-md ml-auto">
-                <input
-                  type="email"
-                  placeholder="Enter your email"
-                  className="flex-1 px-4 py-3 bg-gray-800 border border-gray-700 rounded-l-lg focus:outline-none focus:border-amber-500 text-white placeholder-gray-400"
-                />
-                <button className="px-6 py-3 bg-amber-500 text-white rounded-r-lg hover:bg-amber-600 font-medium">
-                  Subscribe
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div> */}
-
-      {/* Bottom Bar */}
+      {/* Bottom bar */}
       <div className="border-t border-gray-800">
-        <div className="max-w-7xl mx-auto px-6 py-6">
-          <div className="md:flex md:items-center md:justify-between">
-          
-
-            <div className="text-sm text-gray-400 mb-4 md:mb-0">
-              © {new Date().getFullYear()} Steon Interior. All rights reserved. |
-              <a href="/privacy" className="hover:text-amber-500 ml-1">
-                Privacy Policy
-              </a>{" "}
-              |
-              <a href="/terms" className="hover:text-amber-500 ml-1">
-                Terms of Service
-              </a>
-            </div>
-
-            <button
-              onClick={scrollToTop}
-              className="w-8 h-8 bg-amber-500 rounded-full flex items-center justify-center hover:bg-amber-600 transition"
-            >
-              <ArrowUp className="h-4 w-4 text-white" />
-            </button>
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between text-sm text-gray-400">
+          <p>© {new Date().getFullYear()} SteonInterior. All rights reserved.</p>
+          <div className="flex gap-4">
+            <Link href="/privacy" className="hover:text-amber-400 transition">
+              Privacy Policy
+            </Link>
+            <Link href="/terms" className="hover:text-amber-400 transition">
+              Terms of Service
+            </Link>
           </div>
         </div>
       </div>
