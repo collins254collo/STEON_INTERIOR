@@ -129,12 +129,12 @@ export default function AboutPage() {
                 Our <span className="text-amber-500">Story</span>
               </h2>
               <p className="text-gray-600 mb-4 leading-relaxed">
-                Founded in 2010, we began with a simple belief: every space has the potential to inspire. 
+                Founded in 2020, we began with a simple belief: every space has the potential to inspire. 
                 What started as a small studio has grown into a full-service interior design firm, but our 
                 core mission remains unchanged.
               </p>
               <p className="text-gray-600 mb-4 leading-relaxed">
-                We believe that great design isn't just about aesthetics—it's about creating environments 
+                We believe that great design isn't just about aesthetics-it's about creating environments 
                 that enhance how you live, work, and connect. Each project is an opportunity to tell a unique 
                 story through thoughtful design, quality craftsmanship, and sustainable practices.
               </p>

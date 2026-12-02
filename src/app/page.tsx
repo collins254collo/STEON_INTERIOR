@@ -252,27 +252,6 @@ export default function EnhancedInteriorEcommerce() {
             Shop premium furniture and décor from award-winning designers, or book a
             consultation to transform your space.
           </p>
-          {/* <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <a
-              href="/shop"
-              className="px-8 py-4 bg-amber-600 text-white font-bold rounded-full hover:bg-amber-700 transition flex items-center justify-center gap-2 cursor-pointer"
-            >
-              <ShoppingBag className="h-5 w-5" />
-              Shop Collection
-            </a>
-            <button
-              onClick={handleGeneralChat}
-              className="px-8 py-4 bg-[#25D366] text-white font-bold rounded-full hover:bg-[#1ebe5b] transition flex items-center justify-center gap-2 cursor-pointer"
-            >
-              <WhatsAppIcon className="h-5 w-5" />
-              Chat on WhatsApp
-            </button>
-            <a href="/contact">
-              <button className="px-8 py-4 border-2 border-white text-white font-bold rounded-full hover:bg-white hover:text-gray-900 transition cursor-pointer">
-                Book Consultation
-              </button>
-            </a>
-          </div> */}
         </div>
       </section>
 
