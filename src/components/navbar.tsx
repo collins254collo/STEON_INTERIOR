@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import { Sofa, Menu, X } from "lucide-react";
 
 const NAV_LINKS = [
-  { href: "/services", label: "Design Services" },
+  { href: "/design", label: "Design Services" },
   { href: "/about", label: "About Us" },
   { href: "/contact", label: "Contact" },
 ];
