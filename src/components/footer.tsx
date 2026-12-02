@@ -89,21 +89,7 @@ export default function Footer(): JSX.Element {
               <li className="flex items-center gap-2 hover:text-amber-500 cursor-pointer">
                 <HelpCircle className="h-4 w-4 text-amber-500" /> FAQ
               </li>
-              <li className="flex items-center gap-2 hover:text-amber-500 cursor-pointer">
-                <Package className="h-4 w-4 text-amber-500" /> Returns &
-                Exchanges
-              </li>
-              <li className="flex items-center gap-2 hover:text-amber-500 cursor-pointer">
-                <Truck className="h-4 w-4 text-amber-500" /> Shipping Info
-              </li>
-              <li className="flex items-center gap-2 hover:text-amber-500 cursor-pointer">
-                <ShoppingBag className="h-4 w-4 text-amber-500" /> Track Your
-                Order
-              </li>
-              <li className="flex items-center gap-2 hover:text-amber-500 cursor-pointer">
-                <CreditCard className="h-4 w-4 text-amber-500" /> Payment
-                Options
-              </li>
+             
             </ul>
           </div>
 
@@ -115,15 +101,15 @@ export default function Footer(): JSX.Element {
             <div className="space-y-4 mb-6 text-sm">
               <div className="flex items-start space-x-3">
                 <MapPin className="h-5 w-5 text-amber-500 mt-0.5" />
-                <p>123 Design Street, Eldoret, Kenya</p>
+                <p>Nairobi, Kenya</p>
               </div>
               <div className="flex items-center space-x-3">
                 <Phone className="h-5 w-5 text-amber-500" />
                 <a
-                  href="tel:+2547111234567"
+                  href="tel:+254 725 887343"
                   className="hover:text-amber-500 transition"
                 >
-                  +254 711 123 4567
+                  +254 725 887343
                 </a>
               </div>
               <div className="flex items-center space-x-3">
@@ -145,21 +131,6 @@ export default function Footer(): JSX.Element {
               </div>
             </div>
 
-            {/* Social Media */}
-            {/* <div>
-              <h4 className="text-white font-medium mb-4">Follow Us</h4>
-              <div className="flex space-x-4">
-                {[Facebook, Instagram, Linkedin, Twitter].map((Icon, i) => (
-                  <a
-                    key={i}
-                    href="#"
-                    className="w-10 h-10 bg-gray-800 rounded-full flex items-center justify-center hover:bg-amber-500 transition"
-                  >
-                    <Icon className="h-5 w-5" />
-                  </a>
-                ))}
-              </div>
-            </div> */}
           </div>
         </div>
       </div>
@@ -197,14 +168,7 @@ export default function Footer(): JSX.Element {
       <div className="border-t border-gray-800">
         <div className="max-w-7xl mx-auto px-6 py-6">
           <div className="md:flex md:items-center md:justify-between">
-            {/* Payment Methods */}
-            {/* <div className="flex items-center space-x-4 mb-4 md:mb-0">
-              <span className="text-sm text-gray-400">We Accept:</span>
-              <img src="/payments/mpesa.png" alt="Mpesa" className="h-6" />
-              <img src="/payments/paypal.png" alt="PayPal" className="h-6" />
-              <img src="/payments/visa.png" alt="Visa" className="h-6" />
-              <img src="/payments/mastercard.png" alt="Mastercard" className="h-6" />
-            </div> */}
+          
 
             <div className="text-sm text-gray-400 mb-4 md:mb-0">
               © {new Date().getFullYear()} Steon Interior. All rights reserved. |
