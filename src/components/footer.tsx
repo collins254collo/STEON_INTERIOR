@@ -146,7 +146,7 @@ export default function Footer(): JSX.Element {
             </div>
 
             {/* Social Media */}
-            <div>
+            {/* <div>
               <h4 className="text-white font-medium mb-4">Follow Us</h4>
               <div className="flex space-x-4">
                 {[Facebook, Instagram, Linkedin, Twitter].map((Icon, i) => (
@@ -159,13 +159,13 @@ export default function Footer(): JSX.Element {
                   </a>
                 ))}
               </div>
-            </div>
+            </div> */}
           </div>
         </div>
       </div>
 
       {/* Newsletter Signup */}
-      <div className="border-t border-gray-800">
+      {/* <div className="border-t border-gray-800">
         <div className="max-w-7xl mx-auto px-6 py-8">
           <div className="md:flex md:items-center md:justify-between">
             <div className="md:w-1/2 mb-4 md:mb-0">
@@ -191,20 +191,20 @@ export default function Footer(): JSX.Element {
             </div>
           </div>
         </div>
-      </div>
+      </div> */}
 
       {/* Bottom Bar */}
       <div className="border-t border-gray-800">
         <div className="max-w-7xl mx-auto px-6 py-6">
           <div className="md:flex md:items-center md:justify-between">
             {/* Payment Methods */}
-            <div className="flex items-center space-x-4 mb-4 md:mb-0">
+            {/* <div className="flex items-center space-x-4 mb-4 md:mb-0">
               <span className="text-sm text-gray-400">We Accept:</span>
               <img src="/payments/mpesa.png" alt="Mpesa" className="h-6" />
               <img src="/payments/paypal.png" alt="PayPal" className="h-6" />
               <img src="/payments/visa.png" alt="Visa" className="h-6" />
               <img src="/payments/mastercard.png" alt="Mastercard" className="h-6" />
-            </div>
+            </div> */}
 
             <div className="text-sm text-gray-400 mb-4 md:mb-0">
               © {new Date().getFullYear()} Steon Interior. All rights reserved. |
