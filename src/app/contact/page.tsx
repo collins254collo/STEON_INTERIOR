@@ -133,7 +133,7 @@ export default function Contact() {
                   value={form.name}
                   onChange={handleChange}
                   className={inputClass}
-                  placeholder="John Doe"
+                  placeholder="Nancy Waithira"
                 />
               </div>
 
